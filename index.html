@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>StockOps — Gestion de stock</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- ===== SIDEBAR ===== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">
+        <span class="logo-icon">⬡</span>
+        <span class="logo-text">StockOps</span>
+      </div>
+      <button class="sidebar-toggle" id="sidebarToggle" aria-label="Fermer le menu">✕</button>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="#" class="nav-item active" data-page="dashboard">
+        <span class="nav-icon">▦</span><span class="nav-label">Tableau de bord</span>
+      </a>
+      <a href="#" class="nav-item" data-page="products">
+        <span class="nav-icon">◫</span><span class="nav-label">Produits</span>
+      </a>
+      <a href="#" class="nav-item" data-page="order">
+        <span class="nav-icon">◎</span><span class="nav-label">Commande</span>
+        <span class="nav-badge" id="orderBadge">0</span>
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <span class="version-tag">v1.0</span>
+    </div>
+  </aside>
+
+  <!-- ===== MAIN ===== -->
+  <div class="layout">
+    <header class="topbar">
+      <button class="hamburger" id="hamburger" aria-label="Ouvrir le menu">☰</button>
+      <h1 class="page-title" id="pageTitle">Tableau de bord</h1>
+      <div class="topbar-actions">
+        <button class="btn btn-primary" id="topAddBtn">+ Ajouter un produit</button>
+      </div>
+    </header>
+
+    <main class="main-content">
+
+      <!-- ===== PAGE: DASHBOARD ===== -->
+      <section id="page-dashboard" class="page active">
+        <div class="stat-grid">
+          <div class="stat-card">
+            <span class="stat-label">Total produits</span>
+            <span class="stat-value mono" id="statTotal">0</span>
+          </div>
+          <div class="stat-card stat-danger">
+            <span class="stat-label">Stocks faibles</span>
+            <span class="stat-value mono" id="statLow">0</span>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Valeur du stock</span>
+            <span class="stat-value mono" id="statValue">0 €</span>
+          </div>
+          <div class="stat-card stat-accent">
+            <span class="stat-label">Commande en cours</span>
+            <span class="stat-value mono" id="statOrder">0 €</span>
+          </div>
+        </div>
+
+        <div class="section-header">
+          <h2 class="section-title">Alertes urgentes</h2>
+          <button class="btn btn-outline" id="addAllToOrder">Tout ajouter à la commande</button>
+        </div>
+        <div id="urgentList" class="urgent-list">
+          <p class="empty-state">✓ Tous les stocks sont suffisants.</p>
+        </div>
+      </section>
+
+      <!-- ===== PAGE: PRODUCTS ===== -->
+      <section id="page-products" class="page">
+        <div class="toolbar">
+          <input type="text" id="searchInput" class="search-input" placeholder="Rechercher par nom, référence, catégorie, fournisseur…" />
+          <select id="filterCategory" class="select-input">
+            <option value="">Toutes les catégories</option>
+          </select>
+          <select id="filterStatus" class="select-input">
+            <option value="">Tous les états</option>
+            <option value="low">Stock faible</option>
+            <option value="ok">Stock OK</option>
+          </select>
+        </div>
+        <div class="table-wrapper">
+          <table class="data-table" id="productsTable">
+            <thead>
+              <tr>
+                <th>Produit</th>
+                <th>Référence</th>
+                <th>Catégorie</th>
+                <th>Fournisseur</th>
+                <th class="num">Stock</th>
+                <th class="num">Seuil</th>
+                <th class="num">Prix unit.</th>
+                <th>État</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody id="productsBody">
+              <tr><td colspan="9" class="empty-state">Aucun produit enregistré.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ===== PAGE: ORDER ===== -->
+      <section id="page-order" class="page">
+        <div class="order-header-row">
+          <div>
+            <p class="order-total-label">Montant total estimé</p>
+            <p class="order-total-value mono" id="orderTotal">0,00 €</p>
+          </div>
+          <div class="order-actions">
+            <button class="btn btn-outline" id="exportCSV">↓ Exporter CSV</button>
+            <button class="btn btn-success" id="validateOrder">Valider la commande</button>
+          </div>
+        </div>
+        <div class="table-wrapper">
+          <table class="data-table" id="orderTable">
+            <thead>
+              <tr>
+                <th>Produit</th>
+                <th>Référence</th>
+                <th>Fournisseur</th>
+                <th class="num">Stock act.</th>
+                <th class="num">Seuil</th>
+                <th class="num">Qté à cmd.</th>
+                <th class="num">Prix unit.</th>
+                <th class="num">Total</th>
+                <th>Retirer</th>
+              </tr>
+            </thead>
+            <tbody id="orderBody">
+              <tr><td colspan="9" class="empty-state">Aucun produit dans la commande.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ===== MODAL: AJOUTER / MODIFIER PRODUIT ===== -->
+  <div class="modal-overlay" id="modalOverlay">
+    <div class="modal" id="modal">
+      <div class="modal-header">
+        <h3 class="modal-title" id="modalTitle">Ajouter un produit</h3>
+        <button class="modal-close" id="modalClose">✕</button>
+      </div>
+      <form id="productForm" class="modal-form" novalidate>
+        <input type="hidden" id="productId" />
+        <div class="form-grid">
+          <div class="form-group span2">
+            <label for="fName">Nom du produit *</label>
+            <input type="text" id="fName" required placeholder="ex: Café moulu" />
+          </div>
+          <div class="form-group">
+            <label for="fRef">Référence</label>
+            <input type="text" id="fRef" placeholder="ex: CAF-001" />
+          </div>
+          <div class="form-group">
+            <label for="fCategory">Catégorie</label>
+            <input type="text" id="fCategory" placeholder="ex: Boissons" list="categoryList" />
+            <datalist id="categoryList"></datalist>
+          </div>
+          <div class="form-group">
+            <label for="fSupplier">Fournisseur</label>
+            <input type="text" id="fSupplier" placeholder="ex: Metro Cash" />
+          </div>
+          <div class="form-group">
+            <label for="fStock">Quantité en stock *</label>
+            <input type="number" id="fStock" required min="0" placeholder="0" />
+          </div>
+          <div class="form-group">
+            <label for="fThreshold">Seuil minimum *</label>
+            <input type="number" id="fThreshold" required min="0" placeholder="0" />
+          </div>
+          <div class="form-group">
+            <label for="fPrice">Prix unitaire (€)</label>
+            <input type="number" id="fPrice" min="0" step="0.01" placeholder="0.00" />
+          </div>
+          <div class="form-group span2">
+            <label for="fComment">Commentaire</label>
+            <textarea id="fComment" rows="2" placeholder="Remarque, conditionnement…"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" id="cancelBtn">Annuler</button>
+          <button type="submit" class="btn btn-primary">Enregistrer</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== TOAST ===== -->
+  <div class="toast" id="toast"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
